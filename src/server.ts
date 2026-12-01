@@ -4,25 +4,35 @@ import path from "node:path";
 
 const HOMEPAGE_PATH = path.join(__dirname, "..", "public", "index.html");
 
-const sendText = (
+const sendResponse = (
   response: ServerResponse,
   statusCode: number,
-  body: string,
+  body: string | Buffer,
+  contentType: string,
   headers: Record<string, string> = {},
 ): void => {
   response.writeHead(statusCode, {
-    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Type": contentType,
     "Content-Length": Buffer.byteLength(body),
     ...headers,
   });
   response.end(body);
 };
 
-// Read the homepage once and reuse it for every request.
-let homepage: Promise<Buffer> | undefined;
+const sendText = (
+  response: ServerResponse,
+  statusCode: number,
+  body: string,
+  headers: Record<string, string> = {},
+): void => {
+  sendResponse(response, statusCode, body, "text/plain; charset=utf-8", headers);
+};
+
+// Read the homepage once, then reuse the loaded HTML for every request.
+let homepagePromise: Promise<Buffer> | undefined;
 const loadHomepage = (): Promise<Buffer> => {
-  homepage ??= readFile(HOMEPAGE_PATH);
-  return homepage;
+  homepagePromise ??= readFile(HOMEPAGE_PATH);
+  return homepagePromise;
 };
 
 export const createAppServer = (): Server =>
@@ -48,11 +58,7 @@ export const createAppServer = (): Server =>
 
     try {
       const html = await loadHomepage();
-      response.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Content-Length": html.length,
-      });
-      response.end(html);
+      sendResponse(response, 200, html, "text/html; charset=utf-8");
     } catch {
       sendText(response, 500, "Internal Server Error");
     }

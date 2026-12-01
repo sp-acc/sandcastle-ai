@@ -1,11 +1,18 @@
 import { createAppServer } from "./server";
 
-const rawPort = process.env.PORT ?? "3000";
-const port = Number(rawPort);
+const DEFAULT_PORT = 3000;
 
-if (!Number.isInteger(port) || port < 0 || port > 65535) {
-  throw new Error(`Invalid PORT: ${rawPort}`);
-}
+const parsePort = (rawPort: string): number => {
+  const port = Number(rawPort);
+
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error(`Invalid PORT: ${rawPort}`);
+  }
+
+  return port;
+};
+
+const port = parsePort(process.env.PORT ?? String(DEFAULT_PORT));
 
 createAppServer().listen(port, () => {
   console.log(`Sandcastle AI is running at http://localhost:${port}`);

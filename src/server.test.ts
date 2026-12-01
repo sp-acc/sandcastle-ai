@@ -1,6 +1,5 @@
 import { strict as assert } from "node:assert";
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 
 import { createAppServer } from "./server";
@@ -11,8 +10,10 @@ let baseUrl: string;
 before(async () => {
   server = createAppServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  baseUrl = `http://127.0.0.1:${port}`;
+
+  const address = server.address();
+  assert.ok(address !== null && typeof address === "object");
+  baseUrl = `http://127.0.0.1:${address.port}`;
 });
 
 after(async () => {
@@ -23,7 +24,7 @@ after(async () => {
   );
 });
 
-describe("homepage", () => {
+describe("app server", () => {
   it("serves the placeholder homepage at /", async () => {
     const response = await fetch(`${baseUrl}/`);
 
@@ -37,6 +38,13 @@ describe("homepage", () => {
 
     assert.equal(response.status, 200);
     assert.match(await response.text(), /Sandcastle AI/);
+  });
+
+  it("serves the homepage for HEAD requests without a body", async () => {
+    const response = await fetch(`${baseUrl}/`, { method: "HEAD" });
+
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "");
   });
 
   it("returns 404 for unknown routes", async () => {
