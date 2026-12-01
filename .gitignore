@@ -1,6 +1,10 @@
 node_modules/
 .idea/
 
+# compiled output
+dist/
+*.tsbuildinfo
+
 # local env & sandcastle runtime state
 .env
 .env.*
