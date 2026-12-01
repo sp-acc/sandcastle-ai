@@ -1,0 +1,18 @@
+{
+  "name": "sandcastle-ai",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "sandcastle": "npx tsx .sandcastle/main.mts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@ai-hero/sandcastle": "^0.15.0",
+    "zod": "^4.6.7"
+  }
+}

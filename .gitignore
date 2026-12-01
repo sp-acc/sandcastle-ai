@@ -1,0 +1,8 @@
+node_modules/
+.idea/
+
+# local env & sandcastle runtime state
+.env
+.env.*
+sandcastle/logs/
+sandcastle/worktrees/
